@@ -1,0 +1,16 @@
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Dependencies (none required — vanilla JS — but keep the tree clean if added)
+node_modules/
+
+# Local exports / backups of bot configs (may contain real phone numbers)
+*-config.json
+exports/
+
+# Logs
+*.log

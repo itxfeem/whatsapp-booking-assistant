@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WhatsApp FAQ + Booking Bot Builder</title>
+<meta name="description" content="Offline builder for a WhatsApp FAQ and appointment-booking bot for clinics and small businesses. No build step, no API keys.">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">💬</span>
+    <div>
+      <h1>WhatsApp FAQ + Booking Bot Builder</h1>
+      <p>Design, preview and export a booking assistant for your clinic or small business — fully offline.</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <label class="preset-label" for="presetSelect">Preset</label>
+    <select id="presetSelect" aria-label="Load a sample preset">
+      <option value="">Choose…</option>
+      <option value="dental">🦷 Dental clinic (sample)</option>
+      <option value="salon">💇 Salon (sample)</option>
+      <option value="blank">📄 Blank business</option>
+    </select>
+    <span id="saveStatus" class="save-status" role="status">Saved locally</span>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- ======================= Editor ======================= -->
+  <section class="editor" aria-label="Bot editor">
+    <nav class="tabs" role="tablist" aria-label="Editor sections">
+      <button role="tab" data-tab="business" aria-selected="true">Business</button>
+      <button role="tab" data-tab="faqs" aria-selected="false">FAQs <span class="badge" id="faqCount"></span></button>
+      <button role="tab" data-tab="services" aria-selected="false">Services &amp; Hours</button>
+      <button role="tab" data-tab="templates" aria-selected="false">Templates</button>
+      <button role="tab" data-tab="export" aria-selected="false">Export &amp; Links</button>
+    </nav>
+
+    <div id="validation" class="validation" aria-live="polite"></div>
+
+    <!-- Business -->
+    <div class="panel" data-panel="business">
+      <h2>Business profile</h2>
+      <div class="grid2">
+        <label>Business name *
+          <input id="bizName" type="text" placeholder="e.g. BrightSmile Dental Clinic" autocomplete="organization">
+        </label>
+        <label>Business type
+          <input id="bizType" type="text" placeholder="e.g. Dental Clinic, Salon, Tuition Centre">
+        </label>
+        <label>WhatsApp number *
+          <input id="bizPhone" type="tel" placeholder="+92 300 1234567" autocomplete="tel">
+          <small>International format. Pakistani local numbers (0300…) are converted automatically.</small>
+        </label>
+        <label>City
+          <input id="bizCity" type="text" placeholder="e.g. Lahore">
+        </label>
+        <label class="span2">Address
+          <input id="bizAddress" type="text" placeholder="Street, area — shown when customers ask for location">
+        </label>
+        <label>Currency
+          <input id="bizCurrency" type="text" maxlength="5" placeholder="PKR">
+        </label>
+        <label>Default reply language
+          <select id="bizLang">
+            <option value="en">English</option>
+            <option value="ru">Roman Urdu</option>
+            <option value="auto">Auto-detect per message</option>
+          </select>
+        </label>
+      </div>
+      <p class="hint">Everything you type is saved in this browser (<code>localStorage</code>) and restored on reload. Nothing leaves your device.</p>
+    </div>
+
+    <!-- FAQs -->
+    <div class="panel hidden" data-panel="faqs">
+      <div class="panel-head">
+        <h2>Frequently asked questions</h2>
+        <button id="addFaq" class="btn primary" type="button">+ Add FAQ</button>
+      </div>
+      <p class="hint">The bot matches customer messages against each FAQ's <strong>keywords</strong> (comma-separate phrases) and question words. Try it live in the phone preview →</p>
+      <div id="faqList"></div>
+    </div>
+
+    <!-- Services & hours -->
+    <div class="panel hidden" data-panel="services">
+      <div class="panel-head">
+        <h2>Services &amp; prices</h2>
+        <button id="addService" class="btn primary" type="button">+ Add service</button>
+      </div>
+      <div id="serviceList"></div>
+
+      <h2 class="mt">Opening hours</h2>
+      <p class="hint">Used for the away message, the “hours” answer, and to reject bookings outside opening times.</p>
+      <div id="hoursList"></div>
+    </div>
+
+    <!-- Templates -->
+    <div class="panel hidden" data-panel="templates">
+      <h2>Message templates</h2>
+      <p class="hint">Placeholders: <code>{business}</code> <code>{name}</code> <code>{service}</code> <code>{date}</code> <code>{time}</code>. English and Roman Urdu versions of each message.</p>
+      <div id="templateList"></div>
+    </div>
+
+    <!-- Export -->
+    <div class="panel hidden" data-panel="export">
+      <h2>Export bot config</h2>
+      <p class="hint">Download the full configuration as JSON — hand it to a developer, back it up, or re-import it here later.</p>
+      <div class="row">
+        <button id="downloadJson" class="btn primary" type="button">⬇ Download config JSON</button>
+        <button id="copyJson" class="btn" type="button">Copy JSON</button>
+        <label class="btn file-btn">⬆ Import JSON
+          <input id="importFile" type="file" accept="application/json,.json" hidden>
+        </label>
+      </div>
+      <textarea id="jsonPreview" rows="10" readonly aria-label="Config JSON preview" spellcheck="false"></textarea>
+
+      <h2 class="mt">Copy-paste WhatsApp templates</h2>
+      <p class="hint">Ready for WhatsApp Business quick replies / greeting &amp; away messages.</p>
+      <div id="templatePack"></div>
+
+      <h2 class="mt">wa.me link generator</h2>
+      <p class="hint">Create a click-to-chat link with a prefilled message — for your Instagram bio, Google profile, or a printed QR code.</p>
+      <div class="grid2">
+        <label>Phone number
+          <input id="waPhone" type="tel" placeholder="+92 300 1234567">
+        </label>
+        <label>Prefilled message
+          <select id="waPreset">
+            <option value="book">I want to book an appointment</option>
+            <option value="prices">Please share your price list</option>
+            <option value="hours">What are your opening hours?</option>
+            <option value="custom">Custom message…</option>
+          </select>
+        </label>
+        <label class="span2 hidden" id="waCustomWrap">Custom message
+          <input id="waCustom" type="text" placeholder="Assalam-o-Alaikum, mujhe appointment chahiye">
+        </label>
+      </div>
+      <div class="row">
+        <input id="waLinkOut" type="text" readonly aria-label="Generated wa.me link" placeholder="Your wa.me link will appear here">
+        <button id="copyWa" class="btn" type="button">Copy link</button>
+        <a id="openWa" class="btn" href="#" target="_blank" rel="noopener">Open ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= Phone preview ======================= -->
+  <aside class="preview" aria-label="Live chat preview">
+    <div class="preview-head">
+      <h2>Live preview</h2>
+      <div class="row small">
+        <label for="chatLang">Replies</label>
+        <select id="chatLang">
+          <option value="auto">Auto</option>
+          <option value="en">English</option>
+          <option value="ru">Roman Urdu</option>
+        </select>
+        <button id="resetChat" class="btn small" type="button">Reset chat</button>
+      </div>
+    </div>
+
+    <div class="phone" role="region" aria-label="WhatsApp-style chat preview">
+      <div class="phone-head">
+        <span class="avatar" id="phoneAvatar" aria-hidden="true">B</span>
+        <div class="phone-title">
+          <strong id="phoneName">Your Business</strong>
+          <small id="phoneStatus">online</small>
+        </div>
+        <span class="phone-icons" aria-hidden="true">📹&nbsp;&nbsp;📞</span>
+      </div>
+      <div id="chatLog" class="chat-log" aria-live="polite"></div>
+      <div class="chips" id="chips">
+        <button type="button" data-chip="Assalam-o-Alaikum">👋 Salam</button>
+        <button type="button" data-chip="What are your prices?">💰 Prices</button>
+        <button type="button" data-chip="Opening hours?">🕐 Hours</button>
+        <button type="button" data-chip="Where are you located?">📍 Location</button>
+        <button type="button" data-chip="BOOK">📅 Book appointment</button>
+      </div>
+      <form id="chatForm" class="chat-form">
+        <input id="chatInput" type="text" placeholder="Type a message as a customer…" autocomplete="off" aria-label="Message as a customer">
+        <button type="submit" aria-label="Send message">➤</button>
+      </form>
+    </div>
+
+    <div id="bookingCard" class="booking-card hidden" aria-live="polite"></div>
+    <p class="hint">Tip: try <em>“kitna charge hai?”</em>, an FAQ keyword, or walk the full booking: <strong>BOOK → 2 → tomorrow → 2pm → your name → YES</strong>.</p>
+  </aside>
+</main>
+
+<footer>
+  <p>Built by <strong>Faheem</strong> (Lahore) · Vanilla HTML/CSS/JS · No accounts, no API keys, no tracking · MIT licensed</p>
+</footer>
+
+<script src="js/logic.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
