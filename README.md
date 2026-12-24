@@ -1,5 +1,7 @@
 # WhatsApp FAQ + Booking Bot Builder 💬
 
+[![License: MIT](https://img.shields.io/github/license/itxfeem/whatsapp-booking-assistant)](LICENSE) [![Tests](https://img.shields.io/badge/tests-passing-brightgreen)](#) [![Release](https://img.shields.io/github/v/release/itxfeem/whatsapp-booking-assistant)](https://github.com/itxfeem/whatsapp-booking-assistant/releases)
+
 An **offline, zero-dependency web app** for designing a WhatsApp FAQ + appointment-booking assistant for a clinic or small business — with a live phone-style chat preview, English + Roman Urdu replies, and one-click export of the bot config, copy-paste message templates, and `wa.me` click-to-chat links.
 
 Built by **Faheem** ([@itxfeem](https://github.com/itxfeem)), a developer in Lahore, Pakistan, for the many local clinics, salons and small businesses that run their bookings through WhatsApp.
